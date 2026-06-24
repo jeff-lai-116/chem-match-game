@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chem Match：化學配對大挑戰</title>
+    <style>
+        :root {
+            --ntu-blue: #003DA5;
+            --ntu-light-blue: #E6F0FA;
+            --tech-dark: #1E293B;
+            --tech-gray: #64748B;
+            --success-green: #10B981;
+            --error-red: #EF4444;
+            --warning-orange: #F59E0B;
+            --purple-magic: #8B5CF6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #F8FAFC;
+            color: var(--tech-dark);
+            line-height: 1.6;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding-bottom: 40px;
+            position: relative;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--ntu-blue), #0056B3);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .selector-card label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--ntu-blue);
+            font-size: 0.95rem;
+        }
+
+        .flex-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .view-db-btn {
+            background-color: var(--ntu-blue);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--ntu-light-blue);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            background-color: #FFF;
+            color: var(--tech-dark);
+            cursor: pointer;
+        }
+
+        select:focus {
+            border-color: var(--ntu-blue);
+        }
+
+        .game-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+            border: 1px solid #E2E8F0;
+            display: none;
+        }
+
+        .question-zone {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--ntu-light-blue);
+            border-radius: 8px;
+        }
+
+        .question-label {
+            font-size: 0.85rem;
+            color: var(--tech-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--ntu-blue);
+        }
+
+        .options-zone {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #FFF;
+            border: 2px solid #E2E8F0;
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--tech-dark);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .option-btn.correct {
+            background-color: #D1FAE5;
+            border-color: var(--success-green);
+            color: #065F46;
+        }
+
+        .option-btn.wrong {
+            background-color: #FEE2E2;
+            border-color: var(--error-red);
+            color: #991B1B;
+        }
+
+        .option-btn:disabled {
+            pointer-events: none;
+        }
+
+        .feedback-zone {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            display: none;
+            position: relative;
+        }
+
+        .feedback-zone.hint {
+            background-color: #FEF3C7;
+            border-left: 4px solid var(--warning-orange);
+            color: #92400E;
+        }
+
+        .feedback-zone.reward {
+            background-color: #D1FAE5;
+            border-left: 4px solid var(--success-green);
+            color: #065F46;
+        }
+
+        .audio-container {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .audio-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--ntu-blue);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .audio-btn:active {
+            transform: scale(0.95);
+        }
+
+        .nav-btn-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .nav-btn {
+            position: relative;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            overflow: hidden;
+        }
+
+        #next-btn-text {
+            position: relative;
+            z-index: 2;
+        }
+
+        .prev-btn {
+            background-color: var(--tech-gray);
+        }
+
+        .next-btn {
+            background-color: var(--ntu-blue);
+        }
+
+        .countdown-progress {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background-color: rgba(255, 255, 255, 0.25);
+            z-index: 0;
+            transition: width 3s linear;
+        }
+
+        .keyboard-hint {
+            grid-column: span 2;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--tech-gray);
+            margin-top: 2px;
+        }
+
+        .notebook-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .notebook-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .notebook-title {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--error-red);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .retry-btn {
+            background-color: var(--purple-magic);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .retry-btn:active {
+            transform: scale(0.95);
+        }
+
+        .error-list {
+            list-style: none;
+        }
+
+        .error-item {
+            padding: 10px;
+            border-bottom: 1px solid #EDF2F7;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-wrapper {
+            background: white;
+            width: 92%;
+            max-width: 580px;
+            height: 85%;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-wrapper {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 16px;
+            background-color: var(--ntu-blue);
+            color: white;
+            border-top-left-radius: 14px;
+            border-top-right-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.15rem;
+        }
+
+        .close-modal-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.6rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+            background-color: #F8FAFC;
+        }
+
+        .modal-filter-zone {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .modal-filter-zone label {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--ntu-blue);
+        }
+
+        .db-rule-box {
+            background-color: var(--ntu-light-blue);
+            border-left: 5px solid var(--ntu-blue);
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            color: #1E3A8A;
+        }
+
+        .db-rule-box p {
+            margin-bottom: 6px;
+        }
+        .db-rule-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .db-group-title {
+            font-size: 1.05rem;
+            color: var(--ntu-blue);
+            margin: 32px 0 16px 0;
+            font-weight: bold;
+            border-left: 5px solid var(--ntu-blue);
+            padding-left: 10px;
+        }
+
+        .db-group-title:first-child {
+            margin-top: 0;
+        }
+
+        .db-item-row {
+            background: white;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            border: 1px solid #E2E8F0;
+            font-size: 0.92rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .db-item-row strong {
+            color: var(--ntu-blue);
+        }
+
+        .celebration-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.7);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .celebration-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            border: 4px solid var(--purple-magic);
+            transform: scale(0.7);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .celebration-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .celebration-overlay.active .celebration-box {
+            transform: scale(1);
+        }
+
+        .milestone-text {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--purple-magic);
+            margin-bottom: 10px;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.08); }
+        }
+
+        #confetti-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        sub, sup {
+            font-size: 70%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Chem Match：化學配對大挑戰</h1>
+        <p>資料來源：參考 NTU OCW 普通化學2021版</p>
+        <div class="dashboard">
+            <div id="progress-display">進度: -- / --</div>
+            <div id="score-display">總累積得分: 0</div>
+        </div>
+    </header>
+
+    <div class="card selector-card">
+        <div class="flex-header">
+            <label for="level-select">🎯 選擇練習範圍</label>
+            <button class="view-db-btn" id="open-db-btn">📖 命名規則與題庫</button>
+        </div>
+        <select id="level-select">
+            <option value="" disabled selected>-- 請選擇練習範圍 --</option>
+            <option value="all">【全範圍終極大組合】</option>
+            <option value="0">Prefixes 數量字首特訓</option>
+            <option value="1">基礎離子與 Type I 化合物</option>
+            <option value="2">變價金屬與 Type II 化合物</option>
+            <option value="3">多原子陰離子與酸根大集合</option>
+            <option value="4">Type III 二元共價化合物</option>
+            <option value="5">Acids 酸類大魔王</option>
+            <option value="6">Bases 常見鹼類化合物</option>
+        </select>
+    </div>
+
+    <div class="game-card" id="game-card">
+        <div class="question-zone">
+            <div class="question-label" id="q-label">題目類型</div>
+            <div class="question-text" id="q-text">--</div>
+        </div>
+
+        <div class="options-zone" id="options-zone"></div>
+
+        <div class="feedback-zone" id="feedback-zone"></div>
+        
+        <div class="nav-btn-container">
+            <button class="nav-btn prev-btn" id="prev-btn">◀ 上一題</button>
+            <button class="nav-btn next-btn" id="next-btn">
+                <span id="next-btn-text">下一題 ▶</span>
+                <div class="countdown-progress" id="countdown-progress-bar"></div>
+            </button>
+            <div class="keyboard-hint">💡 電腦端可直接使用鍵盤「左右方向鍵 (← / →)」進行切換</div>
+        </div>
+    </div>
+
+    <div class="card notebook-card">
+        <div class="notebook-header">
+            <div class="notebook-title">❌ 常犯錯誤累積區 (弱點筆記本)</div>
+            <button class="retry-btn" id="retry-btn">⚡ 快速重做錯題</button>
+        </div>
+        <ul class="error-list" id="error-list">
+            <li style="color: var(--tech-gray); font-size: 0.85rem; padding: 5px;" id="empty-notebook-msg">目前暫無錯題，繼續保持！</li>
+        </ul>
+    </div>
+</div>
+
+<div class="modal" id="db-modal">
+    <div class="modal-wrapper">
+        <div class="modal-header">
+            <h2>📖 物質命名規則與完整題庫一覽</h2>
+            <button class="close-modal-btn" id="close-db-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-filter-zone">
+                <label for="modal-db-filter">📂 選擇特定範圍題庫：</label>
+                <select id="modal-db-filter">
+                    <option value="0">Prefixes 數量字首特訓</option>
+                    <option value="1">基礎離子與 Type I 化合物</option>
+                    <option value="2">變價金屬與 Type II 化合物</option>
+                    <option value="3">多原子陰離子與酸根大集合</option>
+                    <option value="4">Type III 二元共價化合物</option>
+                    <option value="5">Acids 酸類大魔王</option>
+                    <option value="6">Bases 常見鹼類化合物</option>
+                </select>
+            </div>
+            <div id="db-modal-content"></div>
+        </div>
+    </div>
+</div>
+
+<div class="celebration-overlay" id="celebration-overlay">
+    <canvas id="confetti-canvas"></canvas>
+    <div class="celebration-box">
+        <div class="milestone-text" id="milestone-text">500 分!</div>
+        <h2 style="color: var(--tech-dark); margin-bottom: 10px;">🌟 達成新里程碑 🌟</h2>
+        <p style="color: var(--tech-gray); font-weight: 500;">太厲害了！你的化學命名直覺正在瘋狂成長！</p>
+        <button class="audio-btn" style="margin-top: 15px; padding: 10px 20px; font-size: 1rem; border-radius: 8px;" onclick="closeCelebration()">點擊繼續挑戰</button>
+    </div>
+</div>
+
+<script>
+    const database = {
+        0: [
+            { f: "1", n: ["mono-", "mono"], h: "希臘字首 1 為 mono-。在二元共價化合物中，若第一個元素只有一個則省略不加。", w: ["di-", "tri-"] },
+            { f: "2", n: ["di-", "di"], h: "希臘字首 2 為 di-。例如二氧化碳 Carbon dioxide。", w: ["tri-", "tetra-"] },
+            { f: "3", n: ["tri-", "tri"], h: "希臘字首 3 為 tri-。例如三氧化硫 Sulfur trioxide。", w: ["di-", "tetra-"] },
+            { f: "4", n: ["tetra-", "tetra"], h: "希臘字首 4 為 tetra-。小心不要跟 5 (penta) 搞混！", w: ["penta-", "tri-"] },
+            { f: "5", n: ["penta-", "penta"], h: "希臘字首 5 為 penta-。例如五氯化磷 Phosphorus pentachloride。", w: ["tetra-", "hexa-"] },
+            { f: "6", n: ["hexa-", "hexa"], h: "希臘字首 6 為 hexa-。例如六氟化硫 Sulfur hexafluoride。", w: ["hepta-", "penta-"] },
+            { f: "7", n: ["hepta-", "hepta"], h: "希臘字首 7 為 hepta-。請與 6 (hexa) 和 8 (octa) 做區隔。", w: ["hexa-", "octa-"] },
+            { f: "8", n: ["octa-", "octa"], h: "希臘字首 8 為 octa-。類似英文的八爪魚 Octopus 結構。", w: ["hepta-", "penta-"] }
+        ],
+        1: [
+            { f: "H⁺", n: ["hydrogen ion"], h: "氫離子。1A族固定價數陽離子直接用元素名加上 ion。", w: ["hydride", "hydrogen(I) ion"] },
+            { f: "Li⁺", n: ["lithium ion"], h: "鋰離子。屬於固定價數主族金屬，絕對不加羅馬數字。", w: ["lithium(I) ion", "lithide"] },
+            { f: "Na⁺", n: ["sodium ion"], h: "鈉離子。主族常態固定陽離子，不用特別標示價數。", w: ["sodium(I) ion", "natrium ion"] },
+            { f: "K⁺", n: ["potassium ion"], h: "鉀離子。直接寫英文元素名。", w: ["potassium(I) ion", "kalium ion"] },
+            { f: "Cs⁺", n: ["cesium ion"], h: "銫離子。1A族鹼金屬陽離子命名不需羅馬數字。", w: ["cesium(I) ion", "ceside"] },
+            { f: "Be²⁺", n: ["beryllium ion"], h: "鈹離子。2A族固定價數，不可寫作 beryllium(II) ion。", w: ["beryllium(II) ion", "beryllide"] },
+            { f: "Mg²⁺", n: ["magnesium ion"], h: "鎂離子。固定價數金屬，直接加上 ion 即可。", w: ["magnesium(II) ion", "magnesite"] },
+            { f: "Ca²⁺", n: ["calcium ion"], h: "鈣離子。2A族鹼土金屬，不使用羅馬數字命名。", w: ["calcium(II) ion", "calcide"] },
+            { f: "Ba²⁺", n: ["barium ion"], h: "鋇離子。主族陽離子名稱保持原元素英文名不變。", w: ["barium(II) ion", "baride"] },
+            { f: "Al³⁺", n: ["aluminum ion"], h: "鋁離子。雖然是3價，但它是固定價數主族，不可加羅馬數字(III)。", w: ["aluminum(III) ion", "aluminide"] },
+            { f: "H⁻", n: ["hydride"], h: "氫負離子（氫化物）。非金屬單原子陰離子字尾一律改為 -ide。", w: ["hydrogen ion", "hydroxide"] },
+            { f: "F⁻", n: ["fluoride"], h: "氟離子。單原子陰離子，字尾由 fluorine 改為 -ide 結尾。", w: ["fluorine ion", "fluorite"] },
+            { f: "Cl⁻", n: ["chloride"], h: "氯離子。單原子陰離子，字尾為 -ide。", w: ["chlorite", "chlorine ion"] },
+            { f: "Br⁻", n: ["bromide"], h: "溴離子。非金屬陰離子，字尾採用 -ide 結構。", w: ["bromite", "bromine ion"] },
+            { f: "I⁻", n: ["iodide"], h: "碘離子。單原子陰離子字尾為 -ide。", w: ["iodite", "iodine ion"] },
+            { f: "O²⁻", n: ["oxide"], h: "氧離子。注意氧的單原子陰離子字尾是 oxide。", w: ["oxygen ion", "peroxide"] },
+            { f: "S²⁻", n: ["sulfide"], h: "硫離子。單原子非金屬陰離子改為 -ide 結尾。", w: ["sulfite", "sulfate"] },
+            { f: "N³⁻", n: ["nitride"], h: "氮離子。注意與疊氮根(N3-)區分，單原子氮陰離子為 nitride。", w: ["nitrite", "azide"] },
+            { f: "P³⁻", n: ["phosphide"], h: "磷離子。單原子陰離子字尾改為 -ide 形式。", w: ["phosphite", "phosphate"] },
+            { f: "NaCl", n: ["sodium chloride"], h: "氯化鈉。Type I 離子化合物不用數量字首，且不需標價數。", w: ["sodium(I) chloride", "monosodium monochloride"] },
+            { f: "Li3N", n: ["lithium nitride"], h: "氮化鋰。離子化合物絕對不使用希臘字首如 tri-，直接寫出離子組合。", w: ["trilithium nitride", "lithium(I) nitride"] },
+            { f: "NaN3", n: ["sodium azide"], h: "疊氮化鈉。N3- 是疊氮根 (azide)，不要與氮離子 (nitride, N3-) 混淆！", w: ["sodium nitride", "sodium trinitride"] },
+            { f: "MgO", n: ["magnesium oxide"], h: "氧化鎂。Type I 離子化合物，無羅馬數字也無數量前綴。", w: ["magnesium(II) oxide", "magnesium monoxide"] }
+        ],
+        2: [
+            { f: "Zn", n: ["zinc atom"], h: "鋅原子。強調未帶電荷的原子狀態。", w: ["zinc ion", "zinc(II) atom"] },
+            { f: "Zn²⁺", n: ["zinc ion"], h: "鋅離子。鋅雖是過渡金屬，但只有固定1種價數，不可加羅馬數字。", w: ["zinc(II) ion", "zincic ion"] },
+            { f: "Ag", n: ["silver atom"], h: "銀原子。", w: ["silver ion", "silver(I) atom"] },
+            { f: "Ag⁺", n: ["silver ion"], h: "銀離子。過渡金屬中的特例，只有固定1種價數(+1)，不可加羅馬數字(I)！", w: ["silver(I) ion", "argentous ion"] },
+            { f: "Fe²⁺", n: ["iron(II) ion", "ferrous ion"], h: "亞鐵離子。系統名用羅馬數字表示電荷，傳統名低價數用 -ous 結尾。", w: ["iron(III) ion", "ferric ion"] },
+            { f: "Fe³⁺", n: ["iron(III) ion", "ferric ion"], h: "鐵離子。系統名用 iron(III)，傳統名高價數用 -ic 結尾（ferric）。", w: ["iron(II) ion", "ferrous ion"] },
+            { f: "Cu⁺", n: ["copper(I) ion", "cuprous ion"], h: "亞銅離子。低價銅，系統名 copper(I)，傳統名 cuprous。", w: ["copper(II) ion", "cupric ion"] },
+            { f: "Cu²⁺", n: ["copper(II) ion", "cupric ion"], h: "銅離子。高價銅，系統名 copper(II)，傳統名 cupric。", w: ["copper(I) ion", "cuprous ion"] },
+            { f: "Co²⁺", n: ["cobalt(II) ion"], h: "鈷(II)離子。變價過渡金屬需以羅馬數字標明陽離子電荷。", w: ["cobalt ion", "cobalt(III) ion"] },
+            { f: "Co³⁺", n: ["cobalt(III) ion"], h: "鈷(III)離子。需標示正確的變價電荷數。", w: ["cobalt(II) ion", "cobalt ion"] },
+            { f: "Sn²⁺", n: ["tin(II) ion", "stannous ion"], h: "亞錫離子。低價錫(+2)，傳統字尾為 -ous 結尾（stannous）。", w: ["tin(IV) ion", "stannic ion"] },
+            { f: "Sn⁴⁺", n: ["tin(IV) ion", "stannic ion"], h: "錫(IV)離子。高價錫(+4)，傳統字尾為 -ic 結尾（stannic）。", w: ["tin(II) ion", "stannous ion"] },
+            { f: "Pb²⁺", n: ["lead(II) ion", "plumbous ion"], h: "亞鉛/鉛(II)離子。低價鉛，傳統拉丁字根字尾用 -ous。", w: ["lead(IV) ion", "lead ion"] },
+            { f: "Pb⁴⁺", n: ["lead(IV) ion", "plumbic ion"], h: "鉛(IV)離子。高價鉛，傳統拉丁字根字尾用 -ic。", w: ["lead(II) ion", "lead ion"] },
+            { f: "Hg2²⁺", n: ["mercury(I) ion", "mercurous ion"], h: "亞汞離子。成對雙原子形態存在，平均每原子+1價，故系統名為 mercury(I)。", w: ["mercury(II) ion", "dimercury ion"] },
+            { f: "Hg²⁺", n: ["mercury(II) ion", "mercuric ion"], h: "汞(II)離子。單原子形式存在的雙正電荷汞離子。", w: ["mercury(I) ion", "mercurous ion"] },
+            { f: "FeCl2", n: ["iron(II) chloride", "ferrous chloride"], h: "氯化亞鐵。變價金屬化合物，需對應羅馬數字(II)或傳統的 ferrous 名稱。", w: ["iron(III) chloride", "iron dichloride"] },
+            { f: "FeCl3", n: ["iron(III) chloride", "ferric chloride"], h: "氯化鐵。高價鐵化合物，不加數量前綴，答案需含(III)或使用 ferric。", w: ["iron(II) chloride", "iron trichloride"] },
+            { f: "CuCl", n: ["copper(I) chloride", "cuprous chloride"], h: "氯化亞銅。+1價銅，系統名 copper(I) 或常見名 cuprous chloride。", w: ["copper(II) chloride", "cupric chloride"] },
+            { f: "CuCl2", n: ["copper(II) chloride", "cupric chloride"], h: "氯化銅。+2價高價銅，系統名使用羅馬數字(II)而非數量前綴。", w: ["copper(I) chloride", "copper dichloride"] },
+            { f: "CoBr2", n: ["cobalt(II) bromide"], h: "溴化鈷。鈷為變價過渡金屬，名稱中必須緊跟羅馬數字價數。", w: ["cobalt bromide", "cobalt dibromide"] },
+            { f: "SnCl2", n: ["tin(II) chloride", "stannous chloride"], h: "氯化亞錫。低價狀態的錫化合物命名。", w: ["tin(IV) chloride", "tin dichloride"] },
+            { f: "SnCl4", n: ["tin(IV) chloride", "stannic chloride"], h: "氯化錫。高價錫化合物，注意羅馬數字為(IV)。", w: ["tin(II) chloride", "tin tetrachloride"] }
+        ],
+        3: [
+            { f: "OH⁻", n: ["hydroxide"], h: "氫氧根。極常見的多原子陰離子。", w: ["hydroxite", "hydroxyl"] },
+            { f: "CN⁻", n: ["cyanide"], h: "氰根離子。多原子陰離子中少數以 -ide 結尾的特例。", w: ["cyanate", "cyanite"] },
+            { f: "NH4⁺", n: ["ammonium"], h: "銨根離子。少數重要多原子陽離子。", w: ["ammonia", "ammonium ion(I)"] },
+            { f: "NO2⁻", n: ["nitrite"], h: "亞硝酸根。含氧酸根中氧數較少者，字尾採用 -ite。", w: ["nitrate", "nitride"] },
+            { f: "NO3⁻", n: ["nitrate"], h: "硝酸根。含氧酸根中氧數較多者，字尾採用 -ate。", w: ["nitrite", "nitride"] },
+            { f: "SO3²⁻", n: ["sulfite"], h: "亞硫酸根。氧原子較少(3個)，字尾用 -ite 結構。", w: ["sulfate", "sulfide"] },
+            { f: "SO4²⁻", n: ["sulfate"], h: "硫酸根。氧原子較多(4個)，字尾用 -ate 結構。", w: ["sulfite", "sulfide"] },
+            { f: "HSO4⁻", n: ["hydrogen sulfate", "bisulfate"], h: "硫酸氫根。系統命名前置 hydrogen-，傳統上常通用 bi- 首字。", w: ["hydrosulfate", "hydrogen sulfite"] },
+            { f: "CO3²⁻", n: ["carbonate"], h: "碳酸根。常見含氧多原子酸根，字尾為 -ate。", w: ["carbonite", "carbide"] },
+            { f: "HCO3⁻", n: ["hydrogen carbonate", "bicarbonate"], h: "碳酸氫根。可稱作 hydrogen carbonate，亦可沿用傳統名 bicarbonate。", w: ["hydrocarbonate", "carbonic acid"] },
+            { f: "ClO⁻", n: ["hypochlorite"], h: "次氯酸根。氯系含氧酸根中氧原子最少者(1個)，冠上字首 hypo- 字尾 -ite。", w: ["chlorite", "chlorous"] },
+            { f: "ClO2⁻", n: ["chlorite"], h: "亞氯酸根。氯系含氧酸根(2個氧)，字尾為 -ite。", w: ["chlorate", "hypochlorite"] },
+            { f: "ClO3⁻", n: ["chlorate"], h: "氯酸根。標準主體含氧酸根(3個氧)，字尾為 -ate。", w: ["chlorite", "perchlorate"] },
+            { f: "ClO4⁻", n: ["perchlorate"], h: "過氯酸根。氯系含氧酸根氧原子最多者(4個)，加字首 per- 字尾 -ate。", w: ["chlorate", "hyperchlorate"] },
+            { f: "CH3COO⁻", n: ["acetate"], h: "醋酸根（乙酸根）。乙酸（醋酸）解離出來的陰離子形態。", w: ["acetyl", "acetic acid"] },
+            { f: "MnO4⁻", n: ["permanganate"], h: "高錳酸根。高氧化態含氧酸根，帶有過(per-)字首的變形體為 permanganate。", w: ["manganate", "manganese oxide"] },
+            { f: "Cr2O7²⁻", n: ["dichromate"], h: "二鉻酸根。含有兩個鉻原子與七個氧原子的多原子酸根。", w: ["chromate", "bichromate"] },
+            { f: "CrO4²⁻", n: ["chromate"], h: "鉻酸根。注意與二鉻酸根區別，此為單鉻核心結構。", w: ["dichromate", "chromium oxide"] },
+            { f: "O2²⁻", n: ["peroxide"], h: "過氧根。結構中每氧平均分攤-1電荷，雙氧單元結構。", w: ["oxide", "superoxide"] },
+            { f: "SCN⁻", n: ["thiocyanate"], h: "硫氰酸根。含有硫、碳、氮的多原子結構，字首 thio- 代表取代氧的硫。", w: ["cyanate", "thionitride"] }
+        ],
+        4: [
+            { f: "N2O", n: ["dinitrogen monoxide", "nitrous oxide"], h: "一氧化二氮（笑氣）。共價化合物需標前綴，首字不省 di-，次字 monooxide 縮為 monoxide。", w: ["nitrogen oxide", "dinitrogen oxide"] },
+            { f: "NO", n: ["nitrogen monoxide", "nitric oxide"], h: "一氧化氮。第一個元素只有一個，絕對不能加 mono-！第二個元素必需加 mono-。", w: ["monocarbon monoxide", "monofluoride"] },
+            { f: "NO2", n: ["nitrogen dioxide"], h: "二氧化氮。第一個元素僅一個不加前綴，第二個元素為二個用 di-。", w: ["dinitrogen oxide", "mononitrogen dioxide"] },
+            { f: "N2O3", n: ["dinitrogen trioxide"], h: "三氧化二氮。共價化合物分子，分別用 di- 與 tri- 指示數量。", w: ["nitrogen trioxide", "dinitrogen oxide"] },
+            { f: "N2O4", n: ["dinitrogen tetraoxide"], h: "四氧化二氮。注意數量前綴使用，保留母音寫作 tetraoxide。", w: ["dinitrogen tetroxide", "nitrogen tetroxide"] },
+            { f: "N2O5", n: ["dinitrogen pentaoxide"], h: "五氧化二氮。明確標註為 pentaoxide 而非省略型 pentoxide。", w: ["dinitrogen pentoxide", "nitrogen pentaoxide"] },
+            { f: "CO", n: ["carbon monoxide"], h: "一氧化碳。首元素省略 mono-，次元素 mono- 與 oxide 合併縮寫為 monoxide。", w: ["monocarbon monoxide", "carbon oxide"] },
+            { f: "CO2", n: ["carbon dioxide"], h: "二氧化碳。經典 Type III 二元共價分子命名案例。", w: ["monocarbon dioxide", "carbon oxide"] },
+            { f: "SF6", n: ["sulfur hexafluoride"], h: "六氟化硫。第一個元素省略 mono-，第二個元素數量為 6 使用 hexa- 前綴。", w: ["monosulfur hexafluoride", "sulfur heptafluoride"] },
+            { f: "CCl4", n: ["carbon tetrachloride"], h: "四氯化碳。首位單一元素不加前綴，四個氯原子以 tetra- 標記。", w: ["carbon chloride", "monocarbon tetrachloride"] },
+            { f: "PCl5", n: ["phosphorus pentachloride"], h: "五氯化磷。首位不加前綴，五個氯原子使用 penta- 首字。", w: ["phosphorus chloride", "monophosphorus pentachloride"] }
+        ],
+        5: [
+            { f: "HCl", n: ["hydrochloric acid"], h: "氫氯酸（鹽酸）。無氧酸命名法：hydro- + 元素根 + -ic acid。", w: ["chlorous acid", "chloric acid"] },
+            { f: "H2S", n: ["hydrosulfuric acid"], h: "氫硫酸。無氧酸結構，必須含有字首 hydro- 與字尾 -ic acid。", w: ["sulfuric acid", "sulfurous acid"] },
+            { f: "HCN", n: ["hydrocyanic acid"], h: "氫氰酸。雖然是多原子，但不含氧，比照無氧酸使用 hydro-...-ic acid 命名。", w: ["cyanic acid", "cyanous acid"] },
+            { f: "H2SO4", n: ["sulfuric acid"], h: "硫酸。含氧酸命名：來源酸根 sulfate (-ate) 轉化為 -ic acid。注意絕不能加 hydro-！", w: ["hydrosulfuric acid", "sulfurous acid"] },
+            { f: "H2SO3", n: ["sulfurous acid"], h: "亞硫酸。含氧酸命名：來源酸根 sulfite (-ite) 轉化為 -ous acid。不可帶 hydro- 前綴。", w: ["sulfuric acid", "hydrosulfurous acid"] },
+            { f: "HNO3", n: ["nitric acid"], h: "硝酸。含氧酸來源根為 nitrate (-ate)，對應轉化字尾成 -ic acid。", w: ["nitrous acid", "hydronitric acid"] },
+            { f: "HNO2", n: ["nitrous acid"], h: "亞硝酸。含氧酸來源根為 nitrite (-ite)，對應轉化字尾成 -ous acid。", w: ["nitric acid", "hydronitrous acid"] },
+            { f: "HClO", n: ["hypochlorous acid"], h: "次氯酸。來源酸根為 hypochlorite (-ite)，字尾轉化為 -ous acid，保留 hypo- 首字。", w: ["hydrochlorous acid", "chloric acid"] },
+            { f: "HClO2", n: ["chlorous acid"], h: "亞氯酸。來源酸根為 chlorite (-ite)，轉化後對應 -ous acid 結尾。", w: ["chloric acid", "hypochlorous acid"] },
+            { f: "HClO3", n: ["chloric acid"], h: "氯酸。來源酸根為 chlorate (-ate)，轉化後對應 -ic acid 結尾。", w: ["chlorous acid", "perchloric acid"] },
+            { f: "HClO4", n: ["perchloric acid"], h: "過氯酸。來源酸根為 perchlorate (-ate)，轉化後對應 -ic acid 結尾並保留 per- 前綴。", w: ["chloric acid", "hyperchloric acid"] },
+            { f: "CH3COOH", n: ["acetic acid"], h: "醋酸（乙酸）。常用有機酸，化學式依照要求顯示為 CH3COOH。", w: ["acetous acid", "hydroacetic acid"] }
+        ],
+        6: [
+            { f: "NaOH", n: ["sodium hydroxide"], h: "氫氧化鈉。常見強鹼，由鈉離子與氫氧根離子(hydroxide)組成的離子化合物型鹼類。", w: ["sodium oxide", "sodium hydride"] },
+            { f: "KOH", n: ["potassium hydroxide"], h: "氫氧化鉀。強鹼，命名時直接讀出陽離子加上字尾 hydroxide。", w: ["potassium oxide", "potassium acetate"] },
+            { f: "Ca(OH)2", n: ["calcium hydroxide"], h: "氫氧化鈣。熟石灰，2A族固定價數不用羅馬數字，直接加 hydroxide。", w: ["calcium dihydroxide", "calcium(II) hydroxide"] },
+            { f: "Ba(OH)2", n: ["barium hydroxide"], h: "氫氧化鋇。可溶性強鹼，離子化合物型鹼類命名不加任何數量字首。", w: ["barium dihydroxide", "barium(II) hydroxide"] },
+            { f: "Mg(OH)2", n: ["magnesium hydroxide"], h: "氫氧化鎂。胃藥常用成分，金屬+hydroxide組合。", w: ["magnesium dihydroxide", "magnesium(II) hydroxide"] },
+            { f: "NH3", n: ["ammonia"], h: "氨氣/氨。易溶於水形成弱鹼性。注意不要跟多原子陽離子銨根 ammonium (NH4+) 搞混！", w: ["ammonium", "nitrogen trihydride"] },
+            { f: "Al(OH)3", n: ["aluminum hydroxide"], h: "氫氧化鋁。兩性氫氧化物，主族金屬固定價數不用羅馬數字，直接加 hydroxide。", w: ["aluminum trihydroxide", "aluminum(III) hydroxide"] },
+            { f: "Fe(OH)2", n: ["iron(II) hydroxide", "ferrous hydroxide"], h: "氫氧化亞鐵。變價過渡金屬鹼類，系統名必須加上羅馬數字(II)，傳統名用 ferrous。", w: ["iron hydroxide", "ferric hydroxide"] },
+            { f: "Fe(OH)3", n: ["iron(III) hydroxide", "ferric hydroxide"], h: "氫氧化鐵。高價鐵鹼類，系統名使用 iron(III)，傳統名結尾採用 ferric。", w: ["iron hydroxide", "ferrous hydroxide"] },
+            { f: "Cu(OH)2", n: ["copper(II) hydroxide", "cupric hydroxide"], h: "氫氧化銅。+2價高價銅使用系統名 copper(II) 或傳統名 cupric hydroxide。", w: ["copper hydroxide", "cuprous hydroxide"] }
+        ]
+    };
+
+    const levelRulesExplanation = {
+        0: "<strong>【數量字首規則】</strong>：共價化合物中用來表示原子個數。1=mono-, 2=di-, 3=tri-, 4=tetra-, 5=penta-, 6=hexa-, 7=hepta-, 8=octa-。第一個元素如果只有一個，絕對不能加 mono-！",
+        1: "<strong>【Type I 基礎化合物規則】</strong>：金屬陽離子（固定價數的主族金屬，如 1A, 2A 族與 Al）+ 單原子陰離子。命名時金屬名稱不變，非金屬陰離子字尾一律改成 <code>-ide</code>。不標示羅馬數字，亦不標數量字首。",
+        2: "<strong>【Type II 變價離子化合物規則】</strong>：適用於過渡金屬等多價數金屬。系統命名法（IUPAC）必須在括號中加入<strong>羅馬數字</strong>代表陽離子電荷。傳統命名法中，低價數陽離子用 <code>-ous</code> 結尾，高價數用 <code>-ic</code> 結尾。注意：鋅（Zn²⁺）與銀（Ag⁺）只有單一價數，歸類在 Type I，不加羅馬數字。",
+        3: "<strong>【多原子酸根與陰離子規則】</strong>：含氧酸根氧原子越多，字尾層級越高。常態或多氧者用 <code>-ate</code> 結尾；少氧者用 <code>-ite</code> 結尾；極少氧冠上 <code>hypo-...-ite</code>；極多氧冠上 <code>per-...-ate</code>。前面加上氫原子(H)則前置 <code>hydrogen-</code> 或傳統冠上 <code>bi-</code> 字首。",
+        4: "<strong>【Type III 二元共價化合物規則】</strong>：非金屬 + 非金屬組成的分子。第一個元素若只有一個則「不加」mono-。遇到氧(oxide)時，mono- 與 oxide 會縮寫成 <code>monoxide</code>，依台大講義 4 和 5 個氧分別精準拼寫為 <code>tetraoxide</code> 與 <code>pentaoxide</code>。",
+        5: "<strong>【Acids 酸類命名規則】</strong>：<br>1. 無氧酸：字首必帶 <code>hydro-</code> + 元素根 + 字尾 <code>-ic acid</code>（例如 HCl = hydrochloric acid）。<br>2. 含氧酸：直接看酸根字尾轉化，<strong>絕對不加 hydro-</strong>！酸根字尾為 <code>-ate</code> 轉化成 <code>-ic acid</code>；酸根字尾為 <code>-ite</code> 轉化成 <code>-ous acid</code>。",
+        6: "<strong>【Bases 鹼類命名規則】</strong>：多數無機鹼類屬於離子化合物，由金屬陽離子或銨根與<strong>氫氧根離子 (hydroxide, OH⁻)</strong> 組成。命名時比照離子化合物規則，直接讀出金屬名稱（主族固定價數不標羅馬數字，過渡變價金屬需標羅馬數字）並緊跟 <code>hydroxide</code>。"
+    };
+
+    let globalScore = 0; 
+    let lastCelebratedMilestone = 0; 
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let currentQuestionObj = null;
+    let currentDirection = 0; 
+    let isRetryMode = false;
+    let retryPool = [];
+
+    // 核心狀態管理鎖：精準追蹤當前這「單一題目」是否已作答完畢
+    let hasAnsweredCurrent = false;
+
+    // 防止鍵盤連發與滑鼠雙擊的冷卻鎖
+    let isPenaltyCooldown = false;
+
+    // 全域選項緩存：用來徹底切斷 HTML Scraping 造成的 Bug
+    let currentDisplayOptions = [];
+
+    let sessionHistory = []; 
+    let countdownTimer = null;
+    let countdownSeconds = 3;
+
+    const levelSelect = document.getElementById("level-select");
+    const gameCard = document.getElementById("game-card");
+    const qLabel = document.getElementById("q-label");
+    const qText = document.getElementById("q-text");
+    const optionsZone = document.getElementById("options-zone");
+    const feedbackZone = document.getElementById("feedback-zone");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const nextBtnText = document.getElementById("next-btn-text");
+    const countdownProgressBar = document.getElementById("countdown-progress-bar");
+    const progressDisplay = document.getElementById("progress-display");
+    const scoreDisplay = document.getElementById("score-display");
+    const errorList = document.getElementById("error-list");
+    const emptyNotebookMsg = document.getElementById("empty-notebook-msg");
+    const retryBtn = document.getElementById("retry-btn");
+    const celebrationOverlay = document.getElementById("celebration-overlay");
+    const milestoneText = document.getElementById("milestone-text");
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const dbModal = document.getElementById("db-modal");
+    const openDbBtn = document.getElementById("open-db-btn");
+    const closeDbBtn = document.getElementById("close-db-btn");
+    const dbModalContent = document.getElementById("db-modal-content");
+    const modalDbFilter = document.getElementById("modal-db-filter");
+
+    const trackedErrorsMap = new Map();
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // 嚴格優化版：只處理正負號及英文字母或右括號後面的數字變成下/上標，避免干擾已渲染字元
+    function renderChemicalHtml(str) {
+        let html = str.replace(/([0-9]*[+-])/g, "<sup>$1</sup>");
+        html = html.replace(/([A-Za-z\)])([0-9]+)/g, "$1<sub>$2</sub>");
+        return html;
+    }
+
+    function speakWord(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            let cleanText = text.replace(/-/g, ' ').trim();
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.85; 
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    levelSelect.addEventListener("change", function(e) {
+        // 【修正重點1】：選擇範圍後立即取消選單焦點，防止鍵盤方向鍵導致題庫瘋狂切換的幻覺跳題 Bug！
+        levelSelect.blur(); 
+        isRetryMode = false;
+        startRange(e.target.value);
+    });
+
+    function startRange(rangeVal) {
+        stopCountdown();
+        // 【修正重點2】：每次新開範圍絕對初始化所有狀態鎖
+        hasAnsweredCurrent = false; 
+        isPenaltyCooldown = false;
+        sessionHistory = []; 
+        currentIndex = 0;
+
+        if (rangeVal === "all") {
+            let merged = [];
+            Object.keys(database).forEach(key => {
+                merged = merged.concat(database[key]);
+            });
+            currentQuestions = JSON.parse(JSON.stringify(merged));
+        } else {
+            currentQuestions = JSON.parse(JSON.stringify(database[parseInt(rangeVal)]));
+        }
+        
+        shuffleArray(currentQuestions);
+        gameCard.style.display = "block";
+        loadQuestion();
+    }
+
+    function stopCountdown() {
+        if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+        }
+        countdownProgressBar.style.transition = "none";
+        countdownProgressBar.style.width = "0%";
+        
+        const pool = isRetryMode ? retryPool : currentQuestions;
+        if (currentIndex < pool.length) {
+            nextBtnText.textContent = "下一題 ▶";
+        }
+    }
+
+    function loadQuestion() {
+        stopCountdown();
+        hasAnsweredCurrent = false; // 載入新題目，解除鎖定
+        isPenaltyCooldown = false;
+        feedbackZone.style.display = "none";
+        feedbackZone.className = "feedback-zone";
+        optionsZone.innerHTML = "";
+        currentDisplayOptions = []; // 清空選項緩存記憶體
+
+        const pool = isRetryMode ? retryPool : currentQuestions;
+        
+        prevBtn.textContent = "◀ 上一題";
+        prevBtn.className = "nav-btn prev-btn";
+        nextBtnText.textContent = "下一題 ▶";
+        nextBtn.className = "nav-btn next-btn";
+        prevBtn.disabled = false;
+        nextBtn.disabled = false;
+
+        if (currentIndex >= pool.length) {
+            progressDisplay.textContent = `進度: 結束`;
+            qLabel.textContent = "✨ 本單元挑戰完畢";
+            qText.textContent = isRetryMode ? "錯題完全複習完畢！" : "你已完成了本範圍內的所有題目。";
+            optionsZone.innerHTML = "";
+            
+            prevBtn.textContent = "🔄 單元重做";
+            prevBtn.className = "nav-btn next-btn"; 
+            prevBtn.disabled = isRetryMode; 
+
+            if (!isRetryMode && levelSelect.value !== "all" && database[parseInt(levelSelect.value) + 1]) {
+                nextBtnText.textContent = "⏩ 下一單元";
+                nextBtn.className = "nav-btn next-btn";
+            } else {
+                nextBtnText.textContent = "🏁 挑戰完結";
+                nextBtn.disabled = true;
+            }
+            return;
+        }
+
+        progressDisplay.textContent = `進度: ${currentIndex + 1} / ${pool.length}`;
+
+        if (sessionHistory[currentIndex]) {
+            hasAnsweredCurrent = true; 
+            const hist = sessionHistory[currentIndex];
+            currentQuestionObj = hist.questionObj;
+            currentDirection = hist.direction;
+            currentDisplayOptions = hist.displayOptions; // 歷史恢復直接載入緩存
+            
+            renderQuestionHeader();
+            renderHistoricalOptions(hist);
+            renderFeedbackContent(hist.isCorrect);
+            return;
+        }
+
+        currentQuestionObj = pool[currentIndex];
+
+        if (isRetryMode || levelSelect.value === "all") {
+            currentDirection = Math.random() < 0.5 ? 0 : 1;
+        } else {
+            currentDirection = parseInt(levelSelect.value) === 0 ? 0 : (Math.random() < 0.5 ? 0 : 1);
+        }
+
+        let chosenCorrect = "";
+        // 【修正重點3】：導入 Set，保證隨機生成的誘答項絕對不會出現重複 (如兩個 CO2)
+        let finalOptionsSet = new Set(); 
+
+        if (currentDirection === 0) {
+            chosenCorrect = currentQuestionObj.n[0]; 
+            finalOptionsSet.add(chosenCorrect);
+            finalOptionsSet.add(currentQuestionObj.w[0]);
+            finalOptionsSet.add(currentQuestionObj.w[1]);
+        } else {
+            chosenCorrect = currentQuestionObj.f;
+            finalOptionsSet.add(chosenCorrect);
+            
+            let siblingPool = [];
+            if(isRetryMode || levelSelect.value === "all") {
+                Object.values(database).forEach(lvl => {
+                    lvl.forEach(item => siblingPool.push(item.f));
+                });
+            } else {
+                siblingPool = database[parseInt(levelSelect.value)].map(item => item.f);
+            }
+            
+            let filterW = siblingPool.filter(f => f !== chosenCorrect);
+            shuffleArray(filterW);
+            
+            for(let i=0; i<filterW.length; i++) {
+                finalOptionsSet.add(filterW[i]);
+                if(finalOptionsSet.size >= 3) break;
+            }
+            
+            // 安全防線保底
+            const fallbackSec = ["H2O", "CO2", "NaCl", "O2", "NH3", "HCl"];
+            for(let i=0; i<fallbackSec.length; i++) {
+                if(finalOptionsSet.size >= 3) break;
+                if(fallbackSec[i] !== chosenCorrect) finalOptionsSet.add(fallbackSec[i]);
+            }
+        }
+
+        currentDisplayOptions = Array.from(finalOptionsSet);
+        shuffleArray(currentDisplayOptions);
+        
+        renderQuestionHeader();
+
+        currentDisplayOptions.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            if (currentDirection === 1) {
+                btn.innerHTML = renderChemicalHtml(opt);
+            } else {
+                btn.textContent = opt;
+            }
+            btn.addEventListener("click", () => handleSelection(btn, opt, chosenCorrect, currentDisplayOptions));
+            optionsZone.appendChild(btn);
+        });
+
+        if (currentIndex === 0) {
+            prevBtn.disabled = true;
+        }
+    }
+
+    function renderQuestionHeader() {
+        if (currentDirection === 0) {
+            qLabel.textContent = "👉 請選出此化學式/符號的標準英文名稱";
+            const isLvlZero = !isRetryMode && levelSelect.value === "0";
+            qText.innerHTML = isLvlZero ? currentQuestionObj.f : renderChemicalHtml(currentQuestionObj.f);
+        } else {
+            qLabel.textContent = "👉 請選出此英文名稱對應的正確化學式/符號";
+            qText.textContent = currentQuestionObj.n[0];
+        }
+    }
+
+    function renderHistoricalOptions(hist) {
+        optionsZone.innerHTML = "";
+        hist.displayOptions.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.disabled = true;
+
+            if (currentDirection === 1) {
+                btn.innerHTML = renderChemicalHtml(opt);
+            } else {
+                btn.textContent = opt;
+            }
+
+            if (opt === hist.chosenCorrect) {
+                btn.classList.add("correct");
+            }
+            if (opt === hist.userSelected && opt !== hist.chosenCorrect) {
+                btn.classList.add("wrong");
+            }
+            optionsZone.appendChild(btn);
+        });
+    }
+
+    function handleSelection(selectedBtn, selectedValue, correctValue, allOptionsArray) {
+        if (hasAnsweredCurrent) return;
+        hasAnsweredCurrent = true;
+        stopCountdown();
+        
+        const allBtns = optionsZone.querySelectorAll(".option-btn");
+        allBtns.forEach(btn => btn.disabled = true);
+
+        let isCorrect = selectedValue === correctValue;
+
+        if (isCorrect) {
+            selectedBtn.classList.add("correct");
+            globalScore += 50;
+            scoreDisplay.textContent = `總累積得分: ${globalScore}`;
+            if (isRetryMode) removeErrorFromNotebook(currentQuestionObj.f);
+            checkScoreMilestone();
+        } else {
+            selectedBtn.classList.add("wrong");
+            allBtns.forEach(btn => {
+                if (currentDirection === 1) {
+                    if (btn.innerHTML === renderChemicalHtml(correctValue)) btn.classList.add("correct");
+                } else {
+                    if (btn.textContent === correctValue) btn.classList.add("correct");
+                }
+            });
+            recordError(currentQuestionObj);
+        }
+
+        sessionHistory[currentIndex] = {
+            questionObj: currentQuestionObj,
+            direction: currentDirection,
+            displayOptions: allOptionsArray,
+            userSelected: selectedValue,
+            isCorrect: isCorrect,
+            chosenCorrect: correctValue
+        };
+
+        renderFeedbackContent(isCorrect);
+    }
+
+    function renderFeedbackContent(isCorrect) {
+        const targetEnglishName = currentQuestionObj.n[0];
+        feedbackZone.className = isCorrect ? "feedback-zone reward" : "feedback-zone hint";
+        feedbackZone.innerHTML = `
+            <div>${isCorrect ? "🎉 答對了！(+50分)" : "❌ 答錯了或未作答！"}</div>
+            <div style="margin-top:8px; font-weight:600; color:var(--tech-dark);">📌 規則解析：</div>
+            <div style="font-size:0.9rem; margin-top:2px;">${currentQuestionObj.h}</div>
+            <div class="audio-container">
+                <span style="font-size:0.85rem; color:var(--tech-gray)">正確朗讀: <strong>${targetEnglishName}</strong></span>
+                <button class="audio-btn" id="tts-trigger-btn">🔊 播放發音</button>
+            </div>
+        `;
+        feedbackZone.style.display = "block";
+
+        document.getElementById("tts-trigger-btn").addEventListener("click", function() {
+            speakWord(targetEnglishName);
+        });
+    }
+
+    function penalizeCurrentQuestionForCheating() {
+        if (hasAnsweredCurrent) return;
+        hasAnsweredCurrent = true;
+
+        let chosenCorrect = (currentDirection === 0) ? currentQuestionObj.n[0] : currentQuestionObj.f;
+        recordError(currentQuestionObj);
+
+        // 【修正重點4】：徹底移除 HTML 爬蟲！全面改用選項緩存記憶體，完全杜絕渲染錯亂！
+        sessionHistory[currentIndex] = {
+            questionObj: currentQuestionObj,
+            direction: currentDirection,
+            displayOptions: currentDisplayOptions,
+            userSelected: "__OPENED_DATABASE_CHEAT__",
+            isCorrect: false,
+            chosenCorrect: chosenCorrect
+        };
+
+        optionsZone.querySelectorAll(".option-btn").forEach(btn => {
+            btn.disabled = true;
+            if (currentDirection === 1) {
+                if (btn.innerHTML === renderChemicalHtml(chosenCorrect)) btn.classList.add("correct");
+            } else {
+                if (btn.textContent === chosenCorrect) btn.classList.add("correct");
+            }
+        });
+
+        renderFeedbackContent(false);
+    }
+
+    function forceSkipPenalty() {
+        if (hasAnsweredCurrent) return;
+        hasAnsweredCurrent = true;
+        
+        // 【修正重點5】：加上冷卻防護鎖！當觸發懲罰時 800ms 內禁用下一題功能，避免滑鼠連點或鍵盤按壓太久引發快速跳題！
+        isPenaltyCooldown = true;
+        setTimeout(() => { isPenaltyCooldown = false; }, 800);
+
+        let chosenCorrect = (currentDirection === 0) ? currentQuestionObj.n[0] : currentQuestionObj.f;
+
+        recordError(currentQuestionObj);
+
+        // 完全依賴乾淨的記憶體數據緩存
+        sessionHistory[currentIndex] = {
+            questionObj: currentQuestionObj,
+            direction: currentDirection,
+            displayOptions: currentDisplayOptions,
+            userSelected: "__TIMEOUT_SKIPPED__",
+            isCorrect: false,
+            chosenCorrect: chosenCorrect
+        };
+
+        optionsZone.querySelectorAll(".option-btn").forEach(btn => {
+            btn.disabled = true;
+            if (currentDirection === 1) {
+                if (btn.innerHTML === renderChemicalHtml(chosenCorrect)) btn.classList.add("correct");
+            } else {
+                if (btn.textContent === chosenCorrect) btn.classList.add("correct");
+            }
+        });
+
+        renderFeedbackContent(false);
+
+        countdownSeconds = 3;
+        nextBtnText.textContent = `下一題 (${countdownSeconds}s) ▶`;
+        
+        countdownProgressBar.style.transition = "none";
+        countdownProgressBar.style.width = "0%";
+        setTimeout(() => {
+            countdownProgressBar.style.transition = "width 3s linear";
+            countdownProgressBar.style.width = "100%";
+        }, 10);
+        
+        countdownTimer = setInterval(() => {
+            countdownSeconds--;
+            if (countdownSeconds <= 0) {
+                stopCountdown();
+                executeMoveNextStep();
+            } else {
+                nextBtnText.textContent = `下一題 (${countdownSeconds}s) ▶`;
+            }
+        }, 1000);
+    }
+
+    function moveNext() {
+        const pool = isRetryMode ? retryPool : currentQuestions;
+        
+        if (currentIndex >= pool.length) {
+            if (levelSelect.value !== "all") {
+                const nextRange = parseInt(levelSelect.value) + 1;
+                if (database[nextRange]) {
+                    levelSelect.value = nextRange;
+                    startRange(nextRange);
+                }
+            }
+            return;
+        }
+
+        // 強制檢查：未作答者進行懲罰處置
+        if (!hasAnsweredCurrent) {
+            forceSkipPenalty();
+            return;
+        }
+
+        // 防禦鎖定：如果是剛觸發懲罰，800ms內拒絕任何鍵盤連發或滑鼠連點
+        if (isPenaltyCooldown) return;
+
+        stopCountdown();
+        executeMoveNextStep();
+    }
+
+    function executeMoveNextStep() {
+        currentIndex++;
+        loadQuestion();
+    }
+
+    function movePrev() {
+        stopCountdown();
+        const pool = isRetryMode ? retryPool : currentQuestions;
+
+        if (currentIndex >= pool.length) {
+            if (!isRetryMode) {
+                startRange(levelSelect.value);
+            }
+            return;
+        }
+
+        if (currentIndex > 0) {
+            currentIndex--;
+            loadQuestion();
+        }
+    }
+
+    nextBtn.addEventListener("click", moveNext);
+    prevBtn.addEventListener("click", movePrev);
+
+    document.addEventListener("keydown", function(e) {
+        if (gameCard.style.display === "block") {
+            if (e.key === "ArrowRight") {
+                moveNext();
+            } else if (e.key === "ArrowLeft") {
+                movePrev();
+            }
+        }
+    });
+
+    function recordError(item) {
+        if (trackedErrorsMap.has(item.f)) return;
+        trackedErrorsMap.set(item.f, item);
+
+        if (emptyNotebookMsg) emptyNotebookMsg.style.display = "none";
+        retryBtn.style.display = "inline-block";
+
+        const safeId = btoa(encodeURIComponent(item.f)).replace(/=/g, '');
+
+        const li = document.createElement("li");
+        li.className = "error-item";
+        li.id = `err-li-${safeId}`;
+        li.innerHTML = `
+            ❌ <span class="error-formula">${renderChemicalHtml(item.f)}</span> 
+            ⇄ <span class="error-name">${item.n.join(" 或 ")}</span>
+            <div style="font-size:0.8rem; color:var(--warning-orange); margin-top:2px;">📌 ${item.h}</div>
+        `;
+        errorList.appendChild(li);
+    }
+
+    function removeErrorFromNotebook(formulaStr) {
+        if (trackedErrorsMap.has(formulaStr)) {
+            trackedErrorsMap.delete(formulaStr);
+            const safeId = btoa(encodeURIComponent(formulaStr)).replace(/=/g, '');
+            const targetLi = document.getElementById(`err-li-${safeId}`);
+            if (targetLi) targetLi.remove();
+            refreshNotebookView();
+        }
+    }
+
+    function refreshNotebookView() {
+        if (trackedErrorsMap.size === 0) {
+            retryBtn.style.display = "none";
+            if (!document.getElementById("empty-notebook-msg")) {
+                const emptyLi = document.createElement("li");
+                emptyLi.id = "empty-notebook-msg";
+                emptyLi.style.cssText = "color: var(--tech-gray); font-size: 0.85rem; padding: 5px;";
+                emptyLi.textContent = "目前暫無錯題，繼續保持！";
+                errorList.appendChild(emptyLi);
+            } else {
+                document.getElementById("empty-notebook-msg").style.display = "block";
+            }
+        }
+    }
+
+    retryBtn.addEventListener("click", function() {
+        if (trackedErrorsMap.size === 0) return;
+        isRetryMode = true;
+        levelSelect.value = ""; 
+        retryPool = Array.from(trackedErrorsMap.values());
+        shuffleArray(retryPool);
+        currentIndex = 0;
+        sessionHistory = []; 
+        stopCountdown();
+        gameCard.style.display = "block";
+        loadQuestion();
+    });
+
+    function checkScoreMilestone() {
+        if (globalScore > 0 && globalScore % 500 === 0 && globalScore !== lastCelebratedMilestone) {
+            lastCelebratedMilestone = globalScore;
+            triggerCelebration(globalScore);
+        }
+    }
+
+    let confettiParticles = [];
+    let animationFrameId = null;
+
+    function triggerCelebration(scoreVal) {
+        milestoneText.textContent = `${scoreVal} 分!`;
+        celebrationOverlay.classList.add("active");
+        
+        playMilestoneSound(scoreVal);
+        resizeCanvas();
+        confettiParticles = [];
+        for (let i = 0; i < 120; i++) {
+            confettiParticles.push({
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                vx: (Math.random() - 0.5) * 15,
+                vy: (Math.random() - 0.7) * 15 - 5,
+                size: Math.random() * 8 + 5,
+                color: `hsl(${Math.random() * 360}, 90%, 60%)`,
+                gravity: 0.3,
+                rotation: Math.random() * 360,
+                rotationSpeed: (Math.random() - 0.5) * 10
+            });
+        }
+
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        animateConfetti();
+    }
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+
+        confettiParticles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.rotation += p.rotationSpeed;
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+            ctx.restore();
+
+            if (p.y < canvas.height) active = true;
+        });
+
+        if (active) {
+            animationFrameId = requestAnimationFrame(animateConfetti);
+        }
+    }
+
+    function closeCelebration() {
+        celebrationOverlay.classList.remove("active");
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function buildDatabaseViewer(filterValue = "0") {
+        const levelNames = {
+            0: "Prefixes 數量字首特訓",
+            1: "基礎離子與 Type I 化合物 (固定價數主族)",
+            2: "變價金屬與 Type II 化合物 (含過渡變價金屬)",
+            3: "多原子陰離子與酸根大集合",
+            4: "Type III 二元共價化合物",
+            5: "Acids 酸類大魔王 (含氧酸與無氧酸)",
+            6: "Bases 常見鹼類化合物"
+        };
+
+        let htmlString = "";
+        
+        Object.keys(database).forEach(lvlKey => {
+            if (filterValue !== lvlKey.toString()) return;
+
+            htmlString += `<div class="db-group-title">${levelNames[lvlKey]}</div>`;
+            
+            if (levelRulesExplanation[lvlKey]) {
+                htmlString += `
+                    <div class="db-rule-box">
+                        <p>💡 <strong>核心規則導讀：</strong></p>
+                        <p>${levelRulesExplanation[lvlKey]}</p>
+                    </div>
+                `;
+            }
+
+            database[lvlKey].forEach(item => {
+                const isLvlZero = lvlKey === "0";
+                const renderedDisplay = isLvlZero ? item.f : renderChemicalHtml(item.f);
+                htmlString += `
+                    <div class="db-item-row">
+                        <strong>項目：</strong>${renderedDisplay} ⇄ <span>${item.n.join(" / ")}</span>
+                        <div style="font-size:0.82rem; color:var(--tech-gray); margin-top:8px; padding-top:8px; border-top:1px dashed #E2E8F0; line-height:1.5;">
+                            📌 <strong>詳解提示：</strong>${item.h}
+                        </div>
+                    </div>
+                `;
+            });
+        });
+        dbModalContent.innerHTML = htmlString;
+    }
+
+    modalDbFilter.addEventListener("change", function(e) {
+        modalDbFilter.blur(); // 防護切換焦點
+        buildDatabaseViewer(e.target.value);
+    });
+
+    openDbBtn.addEventListener("click", () => {
+        if (gameCard.style.display === "block" && !hasAnsweredCurrent) {
+            penalizeCurrentQuestionForCheating();
+        }
+        
+        if (gameCard.style.display === "block" && levelSelect.value && levelSelect.value !== "all") {
+            modalDbFilter.value = levelSelect.value;
+            buildDatabaseViewer(levelSelect.value);
+        } else {
+            modalDbFilter.value = "0";
+            buildDatabaseViewer("0");
+        }
+        dbModal.classList.add("active");
+    });
+
+    closeDbBtn.addEventListener("click", () => {
+        dbModal.classList.remove("active");
+    });
+
+    dbModal.addEventListener("click", (e) => {
+        if(e.target === dbModal) {
+            dbModal.classList.remove("active");
+        }
+    });
+</script>
+
+</body>
+</html>
